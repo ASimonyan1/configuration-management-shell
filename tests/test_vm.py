@@ -37,3 +37,13 @@ class VMTest(unittest.TestCase):
         for code in ("A6", "00", "6E 00 00 00 00"):
             with self.subTest(code=code), self.assertRaises(ValueError):
                 run(bytes.fromhex(code))
+
+    def test_vectors(self):
+        """Проверить все шесть результатов в трёх программах."""
+        expected = ([1, 1, 1, 0, 0, 1], [1, 1, 1, 1, 1, 1],
+                    [0, 0, 0, 0, 0, 0])
+        for index, result in enumerate(expected, start=1):
+            with self.subTest(example=index):
+                memory = run_example(f"vector-{index}")
+                actual = [memory[i] for i in range(1100, 1106)]
+                self.assertEqual(actual, result)
