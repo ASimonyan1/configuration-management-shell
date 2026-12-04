@@ -1,0 +1,15 @@
+push,10
+store,1000
+push,20
+store,1001
+push,30
+store,1002
+push,1000
+load,0
+store,1100
+push,1000
+load,1
+store,1101
+push,1000
+load,2
+store,1102
