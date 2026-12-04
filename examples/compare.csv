@@ -1,0 +1,9 @@
+push,5
+push,4
+le,1200
+push,5
+push,5
+le,1201
+push,5
+push,6
+le,1202

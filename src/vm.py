@@ -28,15 +28,17 @@ def decode(memory, pc, end):
 
 
 def execute(name, operand, stack, memory):
-    """Выполнить команду стека или памяти."""
+    """Выполнить команду стека, памяти или сравнения."""
     if name == "push":
         stack.append(operand)
     elif name == "load":
         stack.append(memory.get(stack.pop() + operand, 0))
     elif name == "store":
         memory[operand] = stack.pop()
-    else:
-        raise ValueError(f"Команда {name} ещё не реализована")
+    elif name == "le":
+        first = stack.pop()
+        second = stack.pop()
+        memory[operand] = int(first <= second)
 
 
 def run(binary):

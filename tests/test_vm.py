@@ -27,6 +27,11 @@ class VMTest(unittest.TestCase):
                                   (166, 0), (110, 1000)]))
         self.assertEqual(run(binary)[1000], 42)
 
+    def test_compare(self):
+        """Проверить случаи меньше, равно и больше."""
+        memory = run_example("compare")
+        self.assertEqual([memory[i] for i in range(1200, 1203)], [1, 1, 0])
+
     def test_errors(self):
         """Требовать корректную команду и непустой стек."""
         for code in ("A6", "00", "6E 00 00 00 00"):
