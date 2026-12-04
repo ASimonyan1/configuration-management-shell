@@ -4,7 +4,7 @@ import io
 import unittest
 from pathlib import Path
 
-from src.assembler import parse
+from src.assembler import encode, parse
 
 
 class AssemblerTest(unittest.TestCase):
@@ -22,3 +22,11 @@ class AssemblerTest(unittest.TestCase):
         for line in ("oops,1", "push,-1", "load,16384", "push"):
             with self.subTest(line=line), self.assertRaises(ValueError):
                 list(parse(io.StringIO(line)))
+
+    def test_bytes(self):
+        """Совпадают все байты из спецификации."""
+        with Path("examples/spec.csv").open() as stream:
+            actual = b"".join(encode(parse(stream)))
+        self.assertEqual(actual, bytes.fromhex(
+            "A6 95 00 00 00 BE A9 03 6E CE 00 00 00 8D 17 03 00 00",
+        ))

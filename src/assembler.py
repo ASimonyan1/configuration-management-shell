@@ -7,6 +7,14 @@ from pathlib import Path
 
 from .isa import FORMATS
 
+SIZES = {opcode: size for opcode, _, size in FORMATS.values()}
+
+
+def encode(program):
+    """Записать A в младший байт, B в следующие биты."""
+    for opcode, value in program:
+        yield bytes([opcode]) + value.to_bytes(SIZES[opcode] - 1, "little")
+
 
 def parse(stream):
     """Преобразовать строки CSV в пары (A, B)."""
@@ -26,7 +34,7 @@ def parse(stream):
 
 
 def main():
-    """Принять пути и распечатать промежуточное представление."""
+    """Сохранить машинный код и показать размер файла."""
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
     cli.add_argument("output", type=Path)
@@ -35,9 +43,13 @@ def main():
     try:
         with args.source.open(encoding="utf-8-sig", newline="") as stream:
             program = list(parse(stream))
+        encoded = list(encode(program))
+        binary = b"".join(encoded)
+        args.output.write_bytes(binary)
+        print(f"Размер: {len(binary)} байт")
         if args.test:
-            for opcode, value in program:
-                print(f"A={opcode}, B={value}")
+            for command in encoded:
+                print(", ".join(f"0x{byte:02X}" for byte in command))
     except (OSError, ValueError, csv.Error) as error:
         print(error, file=sys.stderr)
         return 2
